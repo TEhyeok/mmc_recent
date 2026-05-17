@@ -21,6 +21,10 @@ joint center AI
 
 ## Navigation
 
+### HTML Dashboard
+
+- [Research Dashboard](../index.html)
+
 ### Maps
 
 - [Method Map](01_MOC/Method_Map.md)
@@ -75,4 +79,3 @@ joint center AI
 - Joint-center-only MPJPE as the main success metric.
 - Single-trial supervised fit without cross-trial or cross-subject validation.
 - 3DGS render quality reported without OpenSim/Vicon gates.
-

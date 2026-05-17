@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MMC Recent | 3DGS + Epipolar Knowledge Dashboard</title>
+  <style>
+    :root {
+      --ink: #111827;
+      --muted: #516070;
+      --line: #d8dee8;
+      --paper: #ffffff;
+      --bg: #eef2f7;
+      --blue: #1f5fbf;
+      --red: #b4233a;
+      --green: #08785f;
+      --gold: #8f6200;
+      --violet: #6941c6;
+      --slate: #243244;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, #f7f9fc 0, #eef2f7 420px, #e9eef5 100%);
+      font-family: Arial, "Malgun Gothic", sans-serif;
+      letter-spacing: 0;
+    }
+    a { color: inherit; }
+
+    .shell {
+      width: min(1220px, calc(100% - 28px));
+      margin: 22px auto 44px;
+    }
+
+    header {
+      min-height: 92vh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 22px;
+      padding: 28px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      box-shadow: 0 22px 72px rgba(20, 30, 44, .14);
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 18px;
+      font-weight: 900;
+    }
+    .mark {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      color: #fff;
+      background: var(--slate);
+      font-size: 17px;
+      font-weight: 900;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    nav a,
+    .link-button {
+      min-height: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--ink);
+      background: #f8fafc;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 850;
+    }
+    nav a:hover,
+    .link-button:hover {
+      border-color: #9fb0c5;
+      background: #fff;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(360px, .98fr);
+      gap: 26px;
+      align-items: center;
+    }
+    h1 {
+      margin: 0 0 18px;
+      max-width: 830px;
+      font-size: clamp(44px, 7vw, 82px);
+      line-height: 1.02;
+      letter-spacing: 0;
+    }
+    .lead {
+      max-width: 780px;
+      margin: 0 0 20px;
+      color: #2d3748;
+      font-size: clamp(21px, 2.4vw, 30px);
+      line-height: 1.34;
+      font-weight: 800;
+    }
+    .claim {
+      display: inline-block;
+      max-width: 800px;
+      padding: 14px 16px;
+      border-left: 8px solid var(--red);
+      background: #fff4f6;
+      font-size: 21px;
+      line-height: 1.35;
+      font-weight: 900;
+    }
+
+    .viz {
+      position: relative;
+      min-height: 560px;
+      border: 2px solid #111827;
+      border-radius: 8px;
+      background:
+        linear-gradient(90deg, rgba(31,95,191,.08) 0 1px, transparent 1px 100%),
+        linear-gradient(0deg, rgba(31,95,191,.08) 0 1px, transparent 1px 100%),
+        #fbfcff;
+      background-size: 42px 42px;
+      overflow: hidden;
+    }
+    .node {
+      position: absolute;
+      display: grid;
+      align-content: center;
+      min-height: 86px;
+      padding: 12px;
+      border: 2px solid #111827;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 12px 28px rgba(17, 24, 39, .12);
+      font-size: 16px;
+      line-height: 1.2;
+      font-weight: 900;
+      text-align: center;
+    }
+    .node span {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.25;
+      font-weight: 800;
+    }
+    .n1 { left: 5%; top: 8%; width: 29%; border-color: var(--blue); }
+    .n2 { left: 36%; top: 8%; width: 26%; border-color: var(--green); }
+    .n3 { right: 5%; top: 8%; width: 29%; border-color: var(--gold); }
+    .n4 { left: 8%; top: 42%; width: 31%; border-color: var(--violet); }
+    .n5 { right: 8%; top: 42%; width: 31%; border-color: var(--red); }
+    .n6 { left: 24%; bottom: 8%; width: 52%; min-height: 96px; background: #111827; color: #fff; }
+    .n6 span { color: #d7e1f0; }
+    .edge {
+      position: absolute;
+      height: 4px;
+      border-radius: 999px;
+      background: #111827;
+      transform-origin: left center;
+      opacity: .88;
+    }
+    .e1 { left: 31%; top: 17%; width: 13%; }
+    .e2 { left: 60%; top: 17%; width: 11%; }
+    .e3 { left: 23%; top: 35%; width: 26%; transform: rotate(52deg); }
+    .e4 { left: 61%; top: 35%; width: 25%; transform: rotate(128deg); }
+    .e5 { left: 32%; top: 68%; width: 24%; transform: rotate(34deg); }
+    .e6 { left: 49%; top: 68%; width: 24%; transform: rotate(146deg); }
+
+    .quick-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .metric {
+      min-height: 116px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f8fafc;
+    }
+    .metric b {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--green);
+      font-size: 32px;
+      line-height: 1;
+    }
+    .metric.warn b { color: var(--red); }
+    .metric span {
+      color: #334155;
+      font-size: 16px;
+      line-height: 1.35;
+      font-weight: 800;
+    }
+
+    section {
+      margin-top: 18px;
+      padding: 26px 28px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      box-shadow: 0 14px 44px rgba(20, 30, 44, .08);
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.1;
+      letter-spacing: 0;
+    }
+    .section-lead {
+      max-width: 880px;
+      margin: 0 0 18px;
+      color: #344154;
+      font-size: 20px;
+      line-height: 1.45;
+      font-weight: 760;
+    }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .stage {
+      min-height: 190px;
+      display: grid;
+      align-content: start;
+      gap: 12px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcff;
+    }
+    .stage strong {
+      color: var(--blue);
+      font-size: 20px;
+      line-height: 1.16;
+    }
+    .stage p {
+      margin: 0;
+      color: #344154;
+      font-size: 16px;
+      line-height: 1.38;
+      font-weight: 760;
+    }
+    .stage a {
+      align-self: end;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab {
+      min-height: 44px;
+      padding: 0 15px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f7f9fc;
+      color: var(--ink);
+      font: inherit;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .tab.active {
+      color: #fff;
+      background: #111827;
+      border-color: #111827;
+    }
+    .panel {
+      display: none;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .panel.active { display: block; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 16px;
+    }
+    th, td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      color: #fff;
+      background: #111827;
+      font-weight: 900;
+    }
+    td:first-child { font-weight: 900; color: var(--blue); }
+    tr:last-child td { border-bottom: 0; }
+
+    .link-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .note-link {
+      min-height: 96px;
+      display: grid;
+      align-content: center;
+      gap: 6px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f8fafc;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .note-link b {
+      color: var(--blue);
+      font-size: 18px;
+      line-height: 1.18;
+    }
+    .note-link span {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.28;
+      font-weight: 760;
+    }
+
+    footer {
+      margin-top: 18px;
+      padding: 22px 28px;
+      color: #dce6f3;
+      background: #111827;
+      border-radius: 8px;
+      font-size: 15px;
+      line-height: 1.45;
+      font-weight: 760;
+    }
+
+    @media (max-width: 980px) {
+      .shell { width: 100%; margin: 0; }
+      header, section, footer { border-radius: 0; border-left: 0; border-right: 0; }
+      .hero { grid-template-columns: 1fr; }
+      .viz { min-height: 620px; }
+      .quick-metrics, .stage-grid, .link-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      header { min-height: auto; padding: 20px; }
+      section { padding: 22px 20px; }
+      .quick-metrics, .stage-grid, .link-grid { grid-template-columns: 1fr; }
+      .viz {
+        min-height: auto;
+        display: grid;
+        gap: 10px;
+        padding: 12px;
+      }
+      .node {
+        position: static;
+        width: 100% !important;
+      }
+      .edge { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="topbar">
+        <div class="brand"><div class="mark">MMC</div><span>Recent Knowledge Dashboard</span></div>
+        <nav aria-label="Primary">
+          <a href="knowledge_base/00_HOME.md">Knowledge Base</a>
+          <a href="knowledge_base/03_Pipeline/Set002_V2_Plan.md">V2 Plan</a>
+          <a href="knowledge_base/05_Results/Current_Findings.md">Findings</a>
+        </nav>
+      </div>
+
+      <div class="hero">
+        <div>
+          <h1>3DGS + Epipolar Markerless MoCap</h1>
+          <p class="lead">야구 투구처럼 빠르고 회전이 큰 동작에서 joint-center-only pose를 넘어서는 연구 맵.</p>
+          <div class="claim">핵심: 3DGS는 예쁜 avatar가 아니라, epipolar dense anchor를 다시 관측하는 검산기다.</div>
+        </div>
+
+        <div class="viz" aria-label="Research mind map">
+          <div class="edge e1"></div>
+          <div class="edge e2"></div>
+          <div class="edge e3"></div>
+          <div class="edge e4"></div>
+          <div class="edge e5"></div>
+          <div class="edge e6"></div>
+          <div class="node n1">7-view RGB<span>240 Hz pitching video</span></div>
+          <div class="node n2">Dense Anchor<span>SAM3D / MHR surface</span></div>
+          <div class="node n3">Epipolar Gate<span>visibility + geometry confidence</span></div>
+          <div class="node n4">3DGS / GART<span>render-back consistency</span></div>
+          <div class="node n5">Segment Axes<span>long / short / principal axis</span></div>
+          <div class="node n6">OpenSim + Vicon Gate<span>biomechanical success, not visual success</span></div>
+        </div>
+      </div>
+
+      <div class="quick-metrics">
+        <div class="metric"><b>-30.8%</b><span>v1 p95 acceleration reduction versus source</span></div>
+        <div class="metric"><b>5.82°</b><span>v1 p95 segment axis jump</span></div>
+        <div class="metric warn"><b>92.5%</b><span>v1 peak retention, too low for pitching</span></div>
+        <div class="metric"><b>97%+</b><span>v2 target peak retention</span></div>
+      </div>
+    </header>
+
+    <section id="stages">
+      <h2>Step View</h2>
+      <p class="section-lead">각 단계는 독립 목표가 아니라 다음 gate를 통과하기 위한 evidence를 만든다.</p>
+      <div class="stage-grid">
+        <div class="stage">
+          <strong>1. Multi-view Geometry</strong>
+          <p>Visibility, epipolar residual, reprojection residual로 anchor 신뢰도를 만든다.</p>
+          <a href="knowledge_base/01_MOC/Pipeline_Map.md">Pipeline Map</a>
+        </div>
+        <div class="stage">
+          <strong>2. Segment Rotation</strong>
+          <p>장축, 단축, 주축으로 관절 중심만으로 안 보이는 twist를 관측한다.</p>
+          <a href="knowledge_base/02_Concepts/Segment_Local_Axes.md">Segment Axes</a>
+        </div>
+        <div class="stage">
+          <strong>3. Render-back Check</strong>
+          <p>3DGS/GART를 RGB, mask, edge residual 기반 재관측 gate로 쓴다.</p>
+          <a href="knowledge_base/02_Concepts/3DGS_Epipolar_Rationale.md">3DGS Rationale</a>
+        </div>
+        <div class="stage">
+          <strong>4. Biomechanical Gate</strong>
+          <p>최종 성공은 OpenSim marker RMS와 Vicon waveform으로 판단한다.</p>
+          <a href="knowledge_base/03_Pipeline/Evaluation_Gates.md">Evaluation Gates</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="evidence">
+      <h2>Evidence Panels</h2>
+      <p class="section-lead">숫자는 작게 숨기지 않고, 판단에 필요한 것만 크게 남겼다.</p>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="result" type="button">Set002 v1</button>
+        <button class="tab" data-tab="v2" type="button">V2 Target</button>
+        <button class="tab" data-tab="risk" type="button">Risk</button>
+      </div>
+
+      <div class="panel active" data-panel="result">
+        <table>
+          <thead>
+            <tr><th>Candidate</th><th>p95 Acceleration</th><th>Axis Jump</th><th>Peak</th><th>Read</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Source</td><td>35.09 mm/frame²</td><td>6.43°</td><td>100.0%</td><td>기준 trajectory.</td></tr>
+            <tr><td>Temporal Gate</td><td>34.55 mm/frame²</td><td>6.39°</td><td>99.4%</td><td>peak는 보존, jitter 개선은 작음.</td></tr>
+            <tr><td>Axis + Gap + Energy</td><td>24.28 mm/frame²</td><td>5.82°</td><td>92.5%</td><td>안정화는 성공, peak 보존은 실패에 가까움.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="panel" data-panel="v2">
+        <table>
+          <thead>
+            <tr><th>Rule</th><th>Target</th><th>Reason</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>High energy</td><td>raw/source를 더 따라감</td><td>MER-BR 근처 peak는 biomechanical signal.</td></tr>
+            <tr><td>Low energy</td><td>smoothing 강화</td><td>pelvis/thigh jitter는 trajectory 안정성이 더 중요.</td></tr>
+            <tr><td>Render residual</td><td>gap confidence 보정</td><td>3DGS/GART는 visual re-observation gate.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="panel" data-panel="risk">
+        <table>
+          <thead>
+            <tr><th>Risk</th><th>Why It Fails</th><th>Guardrail</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Smooth only</td><td>투구 peak를 지워버림</td><td>speed peak retention 97%+.</td></tr>
+            <tr><td>Joint center only</td><td>회전축 정보가 약함</td><td>segment-local anchors and axes.</td></tr>
+            <tr><td>Pretty render</td><td>OpenSim 각도가 틀릴 수 있음</td><td>Vicon/OpenSim waveform gate.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="notes">
+      <h2>Open Notes</h2>
+      <p class="section-lead">HTML은 빠른 개요, Markdown은 깊은 기록으로 분리했다.</p>
+      <div class="link-grid">
+        <a class="note-link" href="knowledge_base/00_HOME.md"><b>Home</b><span>전체 지식베이스 입구</span></a>
+        <a class="note-link" href="knowledge_base/01_MOC/Method_Map.md"><b>Method Map</b><span>3DGS + epipolar 핵심 방법</span></a>
+        <a class="note-link" href="knowledge_base/01_MOC/Result_Map.md"><b>Result Map</b><span>현재 숫자와 판단</span></a>
+        <a class="note-link" href="knowledge_base/03_Pipeline/Set002_V2_Plan.md"><b>Set002 V2</b><span>다음 실험 규칙</span></a>
+        <a class="note-link" href="knowledge_base/02_Concepts/Markerless_Gap_Filling.md"><b>Gap Filling</b><span>Vicon fill의 markerless 번역</span></a>
+        <a class="note-link" href="knowledge_base/07_Reading_Notes/Papers_To_Search.md"><b>Papers</b><span>조사할 논문/코드 묶음</span></a>
+      </div>
+    </section>
+
+    <footer>
+      Working claim: multi-view epipolar dense anchors with segment-local axes and 3DGS/GART render-back consistency improve rotation-aware markerless motion capture for high-speed baseball pitching.
+    </footer>
+  </div>
+
+  <script>
+    const tabs = [...document.querySelectorAll(".tab")];
+    const panels = [...document.querySelectorAll(".panel")];
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const target = tab.dataset.tab;
+        tabs.forEach((item) => item.classList.toggle("active", item === tab));
+        panels.forEach((panel) => {
+          panel.classList.toggle("active", panel.dataset.panel === target);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
+

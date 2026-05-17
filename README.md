@@ -17,6 +17,7 @@
 
 ## Start Here
 
+- [HTML Dashboard](index.html)
 - [Knowledge Base Home](knowledge_base/00_HOME.md)
 - [Method Map](knowledge_base/01_MOC/Method_Map.md)
 - [Pipeline Map](knowledge_base/01_MOC/Pipeline_Map.md)
@@ -28,4 +29,3 @@
 3DGS/GART는 최종 목적이 아닙니다. 이 연구에서 3DGS/GART는 가려짐, epipolar ambiguity, segment rotation uncertainty를 줄이는 re-observation module입니다.
 
 성공 기준은 예쁜 렌더링이 아니라 OpenSim/Vicon biomechanical gate입니다.
-
